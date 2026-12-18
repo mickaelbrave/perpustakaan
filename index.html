@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Sistem Lost &amp; Found — Perpustakaan Undiksha</title>
+  
+  <!-- TAG UNTUK LOGO DI TAB BROWSER (FAVICON) -->
+  <link rel="icon" type="image/jpeg" href="assets/logo-perpustakaan-undiksha.png" />
+  <link rel="shortcut icon" type="image/jpeg" href="assets/logo-perpustakaan-undiksha.png" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN UTAMA -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-hero">
+        <img
+          src="assets/images (3).jpg"
+          alt="Gedung Perpustakaan Universitas Pendidikan Ganesha"
+          class="login-hero-img"
+        />
+        <div class="login-hero-caption">
+          <span>UPT Perpustakaan Undiksha</span>
+        </div>
+      </div>
+
+      <div class="login-brand">
+        <img
+          src="assets/Logo_undiksha-removebg-preview.png"
+          alt="Logo Universitas Pendidikan Ganesha"
+          class="login-logo"
+        />
+        <div class="brand-badge">L&amp;F</div>
+      </div>
+
+      <h1>Sistem Lost &amp; Found</h1>
+      <p class="login-subtitle">Universitas Pendidikan Ganesha — Singaraja</p>
+
+      <div class="login-demo-info">
+        <strong>Akun Demo Petugas / Admin:</strong><br />
+        Petugas: <code>petugas1</code> / <code>1234</code><br />
+        Admin: <code>admin</code> / <code>admin123</code>
+      </div>
+
+      <form onsubmit="prosesLoginUtama(event)">
+        <div class="form-group mb-12">
+          <label for="mainLoginUser">Username Petugas / Admin</label>
+          <input
+            type="text"
+            id="mainLoginUser"
+            required
+            placeholder="Masukkan username (contoh: petugas1)"
+            value="petugas1"
+          />
+        </div>
+
+        <div class="form-group mb-12">
+          <label for="mainLoginPass">Kata Sandi</label>
+          <div class="pass-wrap">
+            <input
+              type="password"
+              id="mainLoginPass"
+              required
+              placeholder="Masukkan kata sandi"
+              value="1234"
+            />
+            <button type="button" class="btn-eye" onclick="togglePassVisibility(event)" title="Tampilkan/Sembunyikan Sandi">
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="loginError"></div>
+
+        <button type="submit" class="btn-primary w-full mt-8">
+          Masuk ke Sistem Lost &amp; Found
+        </button>
+      </form>
+
+      <div class="login-divider"><span>atau</span></div>
+
+      <button type="button" class="btn-outline w-full" onclick="masukModePublik()">
+        Masuk sebagai Pengunjung / Pelapor (Tanpa Login)
+      </button>
+
+      <p class="login-footnote">
+        Mode Pengunjung menyamarkan NIM &amp; nomor kontak pelapor sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.
+      </p>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appWrapper" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="brand-icons">
+          <img
+            src="assets/Logo_undiksha-removebg-preview.png"
+            alt="Logo Universitas Pendidikan Ganesha"
+            class="brand-logo"
+          />
+          <div class="brand-badge">L&amp;F</div>
+        </div>
+        <div>
+          <h1>Sistem Lost &amp; Found — Perpustakaan Undiksha</h1>
+          <p>Pencatatan Barang Hilang &amp; Temuan, Pencocokan Otomatis, Serah Terima &amp; Pelaporan</p>
+        </div>
+      </div>
+      <div class="auth-box" id="authBox"></div>
+    </header>
+
+    <main class="container">
+      <!-- Statistik Ringkas -->
+      <section class="stats" id="statsGrid"></section>
+
+      <!-- Navigasi Tab -->
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="daftar">Daftar Barang</button>
+        <button class="tab-btn" data-tab="input">Catat Hilang / Temuan</button>
+        <button class="tab-btn" data-tab="pencocokan">Pencocokan Otomatis</button>
+        <button class="tab-btn" data-tab="serah-terima">Riwayat Serah Terima</button>
+        <button class="tab-btn" data-tab="laporan">Laporan Bulanan</button>
+      </nav>
+
+      <!-- TAB 1: DAFTAR BARANG -->
+      <section class="panel active" id="tab-daftar">
+        <div class="panel-header">
+          <h2>Daftar Laporan Barang Hilang &amp; Temuan</h2>
+          <div class="header-actions">
+            <button class="btn-outline btn-sm" onclick="tandaiBarangLama()">Cek Status &gt; 90 Hari (KF-07)</button>
+            <button class="btn-outline btn-sm" onclick="resetDemoData()">Reset Data Contoh</button>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Perlindungan Data Pribadi (UU No. 27 Tahun 2022):</strong> NIM dan nomor kontak pelapor hanya tampil penuh setelah login sebagai <strong>Petugas / Admin</strong>.
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="filterKeyword" placeholder="Cari nama barang, deskripsi, atau lokasi..." oninput="renderAll()" />
+          <select id="filterJenis" onchange="renderAll()">
+            <option value="SEMUA">Semua Jenis</option>
+            <option value="HILANG">Barang Hilang</option>
+            <option value="TEMUAN">Barang Temuan</option>
+          </select>
+          <select id="filterStatus" onchange="renderAll()">
+            <option value="SEMUA">Semua Status</option>
+            <option value="MENUNGGU">MENUNGGU</option>
+            <option value="COCOK">COCOK</option>
+            <option value="DIKEMBALIKAN">DIKEMBALIKAN</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Foto</th>
+                <th>Jenis</th>
+                <th>Barang &amp; Kategori</th>
+                <th>Lokasi &amp; Tanggal</th>
+                <th>Pelapor / Kontak</th>
+                <th>Penyimpanan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelBarang"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: INPUT BARANG HILANG / TEMUAN -->
+      <section class="panel" id="tab-input">
+        <div class="panel-header">
+          <h2>Formulir Pencatatan Barang (KF-02 &amp; KF-03)</h2>
+        </div>
+        <form id="formBarang" onsubmit="simpanBarang(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="jenis">Jenis Laporan *</label>
+              <select id="jenis" required onchange="togglePenyimpanan()">
+                <option value="HILANG">HILANG (Barang Hilang)</option>
+                <option value="TEMUAN">TEMUAN (Barang Temuan)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="namaBarang">Nama Barang *</label>
+              <input type="text" id="namaBarang" required placeholder="Contoh: Flashdisk Kingston 64GB" />
+            </div>
+            <div class="form-group">
+              <label for="kategori">Kategori</label>
+              <select id="kategori">
+                <option>Elektronik</option>
+                <option>Dokumen &amp; KTM</option>
+                <option>Tas &amp; Dompet</option>
+                <option>Alat Tulis &amp; Buku</option>
+                <option>Kunci &amp; Aksesori</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tanggal">Tanggal Kejadian *</label>
+              <input type="date" id="tanggal" required />
+            </div>
+            <div class="form-group">
+              <label for="lokasi">Lokasi Hilang / Ditemukan *</label>
+              <input type="text" id="lokasi" required placeholder="Contoh: Ruang Baca Lt. 2 Perpustakaan" />
+            </div>
+            <div class="form-group" id="groupSimpan">
+              <label for="lokasiSimpan">Lokasi Penyimpanan (Khusus Temuan)</label>
+              <input type="text" id="lokasiSimpan" placeholder="Contoh: Loker Petugas Sirkulasi A1" />
+            </div>
+            <div class="form-group">
+              <label for="namaKontak">Nama Pelapor / Penemu *</label>
+              <input type="text" id="namaKontak" required placeholder="Nama lengkap" />
+            </div>
+            <div class="form-group">
+              <label for="nim">NIM / ID Civitas</label>
+              <input type="text" id="nim" placeholder="Contoh: 2515051103" />
+            </div>
+            <div class="form-group">
+              <label for="noHp">No. HP / WhatsApp</label>
+              <input type="text" id="noHp" placeholder="Contoh: 081234567890" />
+            </div>
+
+            <!-- Fitur Upload Foto / Kamera -->
+            <div class="form-group full">
+              <label>Foto Barang (Upload Galeri / Kamera)</label>
+              <div class="photo-controls">
+                <label class="btn-outline btn-sm file-label" for="fotoInput">Pilih File Foto</label>
+                <input
+                  type="file"
+                  id="fotoInput"
+                  accept="image/*"
+                  capture="environment"
+                  class="hidden"
+                  onchange="handleFotoUpload(event)"
+                />
+                <button type="button" class="btn-navy btn-sm" onclick="bukaKamera()">Buka Kamera</button>
+                <button type="button" class="btn-outline btn-sm hidden" id="btnAmbilFoto" onclick="ambilFotoKamera()">Jepret Foto</button>
+                <button type="button" class="btn-outline btn-sm hidden" id="btnTutupKamera" onclick="tutupKamera()">Tutup Kamera</button>
+                <button type="button" class="btn-outline btn-sm hidden" id="btnHapusFoto" onclick="hapusFotoDraft()">Hapus Foto</button>
+              </div>
+
+              <div class="camera-box hidden" id="cameraBox">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <canvas id="cameraCanvas" class="hidden"></canvas>
+              </div>
+
+              <div class="photo-preview-box hidden" id="fotoPreviewBox">
+                <img id="fotoPreviewImg" alt="Pratinjau Foto Barang" />
+                <span id="fotoPreviewInfo">Foto siap disimpan</span>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="deskripsi">Ciri Khusus / Deskripsi Barang *</label>
+              <textarea id="deskripsi" required placeholder="Tuliskan warna, merek, stiker, nomor seri, atau ciri pembeda..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Simpan Laporan</button>
+            <button type="reset" class="btn-outline" onclick="resetFormBarang()">Bersihkan Form</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: PENCOCOKAN OTOMATIS -->
+      <section class="panel" id="tab-pencocokan">
+        <div class="panel-header">
+          <h2>Rekomendasi Pencocokan Otomatis Hilang &amp; Temuan (KF-04 &amp; KF-05)</h2>
+        </div>
+        <p class="subtitle">
+          Sistem mencocokkan laporan <strong>HILANG</strong> dan <strong>TEMUAN</strong> berstatus <em>MENUNGGU</em> berdasarkan kesamaan kategori, kata kunci nama/deskripsi, dan lokasi.
+        </p>
+        <div class="match-grid" id="matchList"></div>
+      </section>
+
+      <!-- TAB 4: RIWAYAT SERAH TERIMA -->
+      <section class="panel" id="tab-serah-terima">
+        <div class="panel-header">
+          <h2>Catatan Serah Terima Barang Terverifikasi (KF-05)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Serah Terima</th>
+                <th>Barang</th>
+                <th>Penerima</th>
+                <th>NIM Penerima</th>
+                <th>Tanggal Serah</th>
+                <th>Catatan Verifikasi</th>
+                <th>Petugas</th>
+              </tr>
+            </thead>
+            <tbody id="tabelSerahTerima"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: LAPORAN BULANAN -->
+      <section class="panel" id="tab-laporan">
+        <div class="panel-header">
+          <h2>Rekapitulasi &amp; Ekspor Laporan Bulanan (KF-06)</h2>
+          <div class="header-actions">
+            <input type="month" id="bulanLaporan" onchange="renderLaporan()" />
+            <button class="btn-navy btn-sm" onclick="exportCSV()">Unduh CSV</button>
+          </div>
+        </div>
+        <div id="ringkasanLaporan" class="stats"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Verifikasi Serah Terima -->
+  <div class="modal-backdrop" id="serahModal">
+    <div class="modal">
+      <h3>Verifikasi &amp; Serah Terima Barang</h3>
+      <p id="infoBarangSerah">Pastikan identitas KTM/KTP dan ciri khusus barang telah sesuai sebelum menyerahkan.</p>
+      <form onsubmit="prosesSerahTerima(event)">
+        <input type="hidden" id="serahBarangId" />
+        <div class="form-group mb-12">
+          <label for="namaPenerima">Nama Lengkap Penerima *</label>
+          <input type="text" id="namaPenerima" required />
+        </div>
+        <div class="form-group mb-12">
+          <label for="nimPenerima">NIM / Nomor Identitas *</label>
+          <input type="text" id="nimPenerima" required />
+        </div>
+        <div class="form-group mb-16">
+          <label for="catatanSerah">Catatan Verifikasi (KTM / Ciri Khusus)</label>
+          <textarea id="catatanSerah" placeholder="Contoh: Menunjukkan KTM asli dan menyebutkan isi folder tugas"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="tutupModal('serahModal')">Batal</button>
+          <button type="submit" class="btn-primary">Konfirmasi Dikembalikan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Zoom Foto Barang -->
+  <div class="modal-backdrop" id="fotoModal" onclick="tutupModal('fotoModal')">
+    <div class="modal modal-photo" onclick="event.stopPropagation()">
+      <h3 id="fotoModalTitle">Foto Barang</h3>
+      <img id="fotoModalImg" alt="Foto Barang Diperbesar" class="modal-photo-img" />
+      <div class="modal-actions mt-12">
+        <button type="button" class="btn-outline" onclick="tutupModal('fotoModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
